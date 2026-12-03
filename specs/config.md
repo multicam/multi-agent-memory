@@ -14,7 +14,7 @@ All configuration is read from environment variables. PG_URL is required; everyt
 ### Scenario: all defaults are sensible
 - **Given** only PG_URL is set in the environment
 - **When** Config.from_env() is called
-- **Then** nas_path="/mnt/memory", server_port=8888, server_host="0.0.0.0"
+- **Then** nas_path="/mnt/memory", server_port=8888, server_host="127.0.0.1" (loopback default; SERVER_HOST overrides)
 - **And** anthropic_api_key=None, ollama_base_url=None
 - **Priority:** critical
 

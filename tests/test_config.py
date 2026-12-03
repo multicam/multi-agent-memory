@@ -1,5 +1,6 @@
 """Tests for configuration from environment variables."""
 
+import ipaddress
 import os
 import pytest
 from unittest.mock import patch
@@ -16,6 +17,17 @@ class TestConfigFromEnv:
             with pytest.raises(ValueError, match="PG_URL"):
                 Config.from_env()
 
+    def test_server_host_defaults_to_loopback(self):
+        """Default bind host is loopback (127.0.0.1), never 0.0.0.0.
+
+        The MCP server has no auth, so binding all interfaces by default
+        would expose it to the whole network.
+        """
+        env = {"PG_URL": "postgresql://test:test@localhost/test"}
+        with patch.dict(os.environ, env, clear=True):
+            cfg = Config.from_env()
+            assert ipaddress.ip_address(cfg.server_host).is_loopback
+
     def test_defaults_with_only_pg_url(self):
         """Only PG_URL set; everything else uses sensible defaults."""
         env = {"PG_URL": "postgresql://test:test@localhost/test"}
@@ -24,7 +36,7 @@ class TestConfigFromEnv:
             assert cfg.pg_url == "postgresql://test:test@localhost/test"
             assert cfg.nas_path == "/mnt/memory"
             assert cfg.server_port == 8888
-            assert cfg.server_host == "0.0.0.0"
+            assert cfg.server_host == "127.0.0.1"
             assert cfg.anthropic_api_key is None
             assert cfg.ollama_base_url is None
 
